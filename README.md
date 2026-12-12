@@ -1,5 +1,7 @@
 # Am I Weird?
 
+**▶ Live: https://amiweird-mu.vercel.app/**
+
 Answer yes/no questions, then see what % of people answered the same way: normal or weird mfer.
 
 Plain HTML/CSS/JS with no build step. Data is stored in Supabase and the site is hosted on Vercel.
