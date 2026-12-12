@@ -1,50 +1,49 @@
 # Am I Weird?
 
-**▶ Live: https://amiweird-mu.vercel.app/**
+**Anonymous yes/no questions about everyday habits. Answer one and instantly see what percentage of people agree with you, then find out if you're normal or a weirdo.**
 
-Answer yes/no questions, then see what % of people answered the same way: normal or weird mfer.
+### ▶ [Try it live: amiweird-mu.vercel.app](https://amiweird-mu.vercel.app/)
 
-Plain HTML/CSS/JS with no build step. Data is stored in Supabase and the site is hosted on Vercel.
+![Question, result, and share screens](docs/screenshot.png)
 
-## Files
+## Features
 
-| File | What it is |
+- **One question at a time** with big, thumb-friendly Yes / No buttons
+- **Instant results:** your verdict and animated percentage bars appear the moment you tap, then quietly update with live numbers from the database
+- **Normal vs. weird verdict:** green if you're in the majority, purple if you're not, plus a running "% weird" score for the session
+- **Shareable image cards:** Share generates a 1080×1350 image in the browser and sends it through the phone's native share sheet (Instagram Stories, WhatsApp, iMessage…), or saves or copies it on desktop
+- **No repeats:** questions come in random order and the ones you've answered are remembered on your device
+- **No login, mobile-first, dark mode**
+
+## How it's built
+
+| | |
 |---|---|
-| `index.html` | The page |
-| `style.css` | The look (dark mode, mobile-first) |
-| `app.js` | The logic: random questions, voting, results, sharing |
-| `config.js` | **Where you paste your Supabase details** |
-| `supabase/setup.sql` | Creates the database table and adds the 33 starter questions |
+| **Frontend** | Plain HTML, CSS and JavaScript, with no framework and no build step, so the page loads instantly |
+| **Database** | [Supabase](https://supabase.com) (Postgres), called directly through its REST API with no client library |
+| **Hosting** | [Vercel](https://vercel.com), which redeploys automatically on every push to `main` |
 
-## Try it right now (no setup)
+Interesting bits:
 
-Double-click `index.html`. With `config.js` still blank, the app runs in **demo mode**: it works fully, but votes are only saved on your own device.
+- **Optimistic UI:** results render from cached counts right away. The real vote is sent in the background, and the bars correct themselves when the response arrives.
+- **Tamper-resistant voting:** visitors can read the `questions` table but can't write to it. Votes go through a single Postgres function, `vote(q_id, answer)`, which can only add 1 to one count, so nobody can edit or reset the numbers from the browser. ([`supabase/setup.sql`](supabase/setup.sql))
+- **Share images drawn on `<canvas>`:** text wrapping and auto-sizing keep long questions on the card, and there's no image server involved.
+- **Natural share text:** questions are rewritten into statements, e.g. *"Do you check your ex's social media?"* → *"70% of people check their ex's social media."* That includes swapping pronouns and avoiding double negatives.
 
-## Go live (about 10 minutes)
+## Project structure
 
-### 1. Database (Supabase)
-1. Sign up at https://supabase.com and click **New project** (the free tier is fine).
-2. When it's ready, open **SQL Editor** → **New query**, paste everything from `supabase/setup.sql`, and click **Run**. This creates the table and adds the questions.
-3. Go to **Project Settings → API**. Copy the **Project URL** and the **anon public** key into `config.js`:
-   ```js
-   SUPABASE_URL: "https://xxxx.supabase.co",
-   SUPABASE_ANON_KEY: "eyJhbGciOi...",
-   ```
-   The anon key is safe to make public. It can only read questions and add a vote.
+```
+index.html          page markup
+style.css           styles and animations
+app.js              all app logic (questions, voting, results, share images)
+config.js           Supabase URL + public key
+supabase/setup.sql  table, security rules, vote function, seed questions
+```
 
-### 2. Website (Vercel)
-- **Easiest:** push this folder to GitHub, then on https://vercel.com click **Add New → Project**, pick the repo, and click **Deploy**. Leave all settings at their defaults.
-- **Or, without GitHub:** run `npx vercel` in this folder and follow the prompts.
+## Run your own copy
 
-## Adding more questions later
-In Supabase, open **Table Editor → questions → Insert row** and type the question. Leave the counts at 0, or set starting numbers.
+1. Create a free Supabase project and run [`supabase/setup.sql`](supabase/setup.sql) in its SQL Editor.
+2. Put the project URL and publishable (anon) key in `config.js`.
+3. Deploy the folder to Vercel or any static host, or just open `index.html`.
 
-Share text works best for questions that start with "Do you…", "Have you…" or "Have you ever…" (for example, "70% of people pee in the shower"). Questions worded any other way get a generic "X% of people said Yes to '…'" message.
-
-## How it works
-- All questions load once at startup, so moving between questions is instant.
-- When you answer, results show immediately, then quietly update with the live numbers from the database.
-- Questions you've already answered are remembered on your device, so you won't see them again. When you've answered them all, you get a summary and can start over.
-- Votes go through a small database function (`vote`) that can only add 1. Nobody can edit or delete counts from the website.
-- Share creates an image card in the browser (1080×1350, Instagram's portrait size) showing the question, your answer, your verdict and the percentages. On phones, **Share image** sends it through the phone's own share menu (Instagram Stories, TikTok, WhatsApp, iMessage…). **Save image** downloads it, and **Copy text** copies a one-line text version with a link.
-- The address at the bottom of the image is filled in from wherever the site is hosted, e.g. `amiweird.vercel.app`.
+Leave `config.js` blank to run in **demo mode**, where votes are stored only in your browser.
