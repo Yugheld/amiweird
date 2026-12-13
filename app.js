@@ -191,11 +191,13 @@
     setMood(null);
     const remaining = questions.filter((q) => !seen.has(q.id));
     if (!remaining.length) {
-      const weirdPct = stats.answered
-        ? Math.round(((stats.answered - stats.normal) / stats.answered) * 100) : 0;
-      $("done-summary").textContent =
-        `You were in the minority on ${weirdPct}% of questions. ` +
-        (weirdPct >= 50 ? "Honestly? Weird mfer energy." : "Pretty normal, all things considered.");
+      const s = scoreSummary();
+      setMood(s.isWeird ? "weird" : "normal");
+      $("done-emoji").textContent = s.emoji;
+      $("done-verdict").textContent = `You're ${s.weirdPct}% weird`;
+      $("done-summary").innerHTML =
+        `You were in the minority on <strong>${s.weird} of ${s.answered}</strong> questions. ` +
+        (s.isWeird ? "Honestly? Weird mfer energy." : "Pretty normal, all things considered.");
       show("done-view");
       return;
     }
@@ -429,12 +431,85 @@
     return c;
   }
 
+  function scoreSummary() {
+    const answered = stats.answered;
+    const weird = answered - stats.normal;
+    const weirdPct = answered ? Math.round((weird / answered) * 100) : 0;
+    const isWeird = weirdPct >= 50;
+    const emoji = weirdPct >= 75 ? "👽" : weirdPct >= 50 ? "🦄" : weirdPct >= 25 ? "🙂" : "😇";
+    return { answered, weird, weirdPct, isWeird, emoji };
+  }
+
+  function drawScoreImage({ answered, weird, weirdPct, isWeird, emoji }) {
+    const W = 1080, H = 1350;
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const ctx = c.getContext("2d");
+    const mood = isWeird ? "#a855f7" : "#22c55e";
+    const moodRGB = isWeird ? "168,85,247" : "34,197,94";
+
+    ctx.fillStyle = "#0a0a0a";
+    ctx.fillRect(0, 0, W, H);
+    const g = ctx.createRadialGradient(W / 2, 0, 0, W / 2, 0, 1100);
+    g.addColorStop(0, `rgba(${moodRGB},.42)`);
+    g.addColorStop(1, `rgba(${moodRGB},0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // logo
+    ctx.font = `800 46px ${FONT}`;
+    const logo = "Am I Weird", lw = ctx.measureText(logo).width, qw = ctx.measureText("?").width;
+    const lx = W / 2 - (lw + qw) / 2;
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#f5f5f5"; ctx.fillText(logo, lx, 130);
+    ctx.fillStyle = "#a855f7"; ctx.fillText("?", lx + lw, 130);
+    ctx.textAlign = "center";
+
+    ctx.font = `600 46px ${FONT}`;
+    ctx.fillStyle = "#cfcfcf";
+    ctx.fillText(`I answered all ${answered} questions`, W / 2, 260);
+
+    ctx.font = `200px ${EMOJI_FONT}`;
+    ctx.fillText(emoji, W / 2, 520);
+
+    // big percentage
+    ctx.font = `900 260px ${FONT}`;
+    ctx.fillStyle = mood;
+    ctx.fillText(`${weirdPct}%`, W / 2, 820);
+    ctx.font = `900 110px ${FONT}`;
+    ctx.fillText("weird", W / 2, 940);
+
+    ctx.font = `600 44px ${FONT}`;
+    ctx.fillStyle = "#e5e5e5";
+    ctx.fillText(`In the minority on ${weird} of ${answered} questions`, W / 2, 1060);
+
+    ctx.font = `700 40px ${FONT}`;
+    ctx.fillStyle = "#f5f5f5";
+    ctx.fillText("How weird are you? Find out ↓", W / 2, H - 100);
+    ctx.font = `600 36px ${FONT}`;
+    ctx.fillStyle = mood;
+    ctx.fillText(location.host || "Am I Weird?", W / 2, H - 50);
+    return c;
+  }
+
   let shareFile = null;
   let shareUrl = null;
+  let shareText = "";
 
-  async function share() {
+  function share() {
     if (!current || !lastAnswer) return;
-    const canvas = drawShareImage(current.question_text, lastAnswer);
+    const { text, url } = buildShareText(current.question_text, lastAnswer.saidYes, lastAnswer.pct);
+    openSheet(drawShareImage(current.question_text, lastAnswer), `${text} ${url}`);
+  }
+
+  function shareScore() {
+    const s = scoreSummary();
+    const url = location.origin + location.pathname;
+    openSheet(drawScoreImage(s), `I'm ${s.weirdPct}% weird. How weird are you? Find out: ${url}`);
+  }
+
+  async function openSheet(canvas, text) {
+    shareText = text;
     const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
     if (shareUrl) URL.revokeObjectURL(shareUrl);
     shareUrl = URL.createObjectURL(blob);
@@ -451,9 +526,8 @@
   function closeSheet() { $("sheet").hidden = true; }
 
   async function shareImage() {
-    const { text, url } = buildShareText(current.question_text, lastAnswer.saidYes, lastAnswer.pct);
     try {
-      await navigator.share({ files: [shareFile], text: `${text} ${url}` });
+      await navigator.share({ files: [shareFile], text: shareText });
       closeSheet();
     } catch (e) {
       if (!e || e.name !== "AbortError") toast("Couldn't open sharing. Try Save image instead.");
@@ -461,9 +535,8 @@
   }
 
   async function copyText() {
-    if (!current || !lastAnswer) return;
-    const { text, url } = buildShareText(current.question_text, lastAnswer.saidYes, lastAnswer.pct);
-    const full = `${text} ${url}`;
+    const full = shareText;
+    if (!full) return;
     try {
       await navigator.clipboard.writeText(full);
     } catch {
@@ -504,14 +577,7 @@
   $("sheet-close-bg").addEventListener("click", closeSheet);
   $("sheet-save").addEventListener("click", () => toast("Image saved!"));
   $("btn-retry").addEventListener("click", start);
-  $("btn-restart").addEventListener("click", () => {
-    seen = new Set();
-    stats = { answered: 0, normal: 0 };
-    save(SEEN_KEY, []);
-    save(STATS_KEY, stats);
-    updateStreak();
-    nextQuestion();
-  });
+  $("btn-share-score").addEventListener("click", shareScore);
   document.addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
     if (!$("sheet").hidden) { if (k === "escape") closeSheet(); return; }
@@ -530,5 +596,5 @@
   start();
 
   // exposed for quick testing
-  window.__amiweird = { shareStatement, buildShareText, percents, drawShareImage };
+  window.__amiweird = { shareStatement, buildShareText, percents, drawShareImage, drawScoreImage, scoreSummary };
 })();

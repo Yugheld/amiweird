@@ -12,7 +12,8 @@
 - **Instant results:** your verdict and animated percentage bars appear the moment you tap, then quietly update with live numbers from the database
 - **Normal vs. weird verdict:** green if you're in the majority, purple if you're not, plus a running "% weird" score for the session
 - **Shareable image cards:** Share generates a 1080×1350 image in the browser and sends it through the phone's native share sheet (Instagram Stories, WhatsApp, iMessage…), or saves or copies it on desktop
-- **No repeats:** questions come in random order and the ones you've answered are remembered on your device
+- **No repeats:** questions come in random order and the ones you've answered are remembered on your device, so nobody counts twice
+- **Final weird score:** answer everything to get an overall "You're 39% weird" result with its own shareable card
 - **No login, mobile-first, dark mode**
 
 ## How it's built
