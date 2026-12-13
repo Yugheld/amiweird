@@ -38,13 +38,13 @@
     ["Do you check your ex's social media?", 70, 30],
     ["Have you felt nothing at a funeral?", 30, 70],
     ["Do you secretly think you're smarter than most people?", 70, 30],
-    ["Do you pretend to be happy for others when you're not?", 80, 20],
+    ["Do you pretend to be happy for others when you're not?", 65, 35],
     ["Do you delete messages so your partner won't see them?", 35, 65],
-    ["Have you ever cheated?", 25, 75],
-    ["Have you thought about cheating?", 45, 55],
-    ["Do you feel like you're faking your personality?", 55, 45],
+    ["Have you ever cheated on a partner?", 25, 75],
+    ["Have you thought about cheating on a partner?", 45, 55],
+    ["Do you feel like you're faking your personality?", 40, 60],
     ["Have you ever cried after sex?", 30, 70],
-    ["Do you judge people by their looks?", 75, 25],
+    ["Do you judge people by their looks?", 70, 30],
   ];
 
   const NORMAL_LINES = ["You're normal!", "Totally normal.", "You're one of us.", "Certified normal."];
