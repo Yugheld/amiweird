@@ -220,7 +220,6 @@
       `<strong>${mine}%</strong> of people also said <strong>${saidYes ? "Yes" : "No"}</strong>`;
     $("row-yes").classList.toggle("mine", saidYes);
     $("row-no").classList.toggle("mine", !saidYes);
-    $("total").textContent = `${pct.total.toLocaleString()} answers`;
 
     $("pct-yes").textContent = `${pct.yes}%`;
     $("pct-no").textContent = `${pct.no}%`;
@@ -269,7 +268,6 @@
         $("pct-no").textContent = `${pct.no}%`;
         $("fill-yes").style.width = `${pct.yes}%`;
         $("fill-no").style.width = `${pct.no}%`;
-        $("total").textContent = `${pct.total.toLocaleString()} answers`;
         $("match").innerHTML =
           `<strong>${saidYes ? pct.yes : pct.no}%</strong> of people also said <strong>${saidYes ? "Yes" : "No"}</strong>`;
       })

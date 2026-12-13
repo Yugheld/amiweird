@@ -171,7 +171,7 @@ main {
 #fill-no  { background: var(--no); }
 .bar-pct { text-align: right; font-variant-numeric: tabular-nums; font-size: 1.1rem; }
 
-.total { color: var(--muted); font-size: .85rem; margin: 12px 0 26px; }
+.bars { margin-bottom: 28px; }
 
 .actions { display: grid; gap: 12px; }
 .btn-next {
