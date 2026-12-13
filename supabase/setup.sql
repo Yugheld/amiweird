@@ -51,7 +51,7 @@ insert into public.questions (question_text, yes_count, no_count) values
   ('Do you eat food that fell on the floor?', 65, 35),
   ('Do you poop in public bathrooms?', 50, 50),
   ('Do you read the terms and conditions?', 5, 95),
-  ('Do you pour milk before cereal?', 15, 85),
+  ('Do you pour milk before cereal?', 20, 80),
   ('Do you pick your nose?', 85, 15),
   ('Do you mumble aloud songs you don''t know?', 75, 25),
   ('Do you pee sitting down?', 40, 60),
